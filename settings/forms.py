@@ -1,35 +1,6 @@
-import io
-from xml.etree import ElementTree
-
 from django import forms
-from PIL import Image
 
-from .models import Company
-
-MAX_LOGO_SIZE = 1024 * 1024
-PILLOW_TYPES = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}
-SVG_TAGS = {"svg", "{http://www.w3.org/2000/svg}svg"}
-
-
-def _raster_type(data):
-    try:
-        with Image.open(io.BytesIO(data)) as image:
-            image.verify()
-            return PILLOW_TYPES.get(image.format or "")
-    except OSError, SyntaxError, ValueError, Image.DecompressionBombError:
-        return None
-
-
-def _is_svg(data):
-    try:
-        return ElementTree.fromstring(data).tag in SVG_TAGS
-    except ElementTree.ParseError:
-        return False
-
-
-def _logo_type(data):
-    """The MIME type of an uploaded logo, judged by its content, or None if it's not an image we accept."""
-    return _raster_type(data) or ("image/svg+xml" if _is_svg(data) else None)
+from .models import MAX_LOGO_SIZE, Company, detect_logo_type
 
 
 class CompanyForm(forms.ModelForm):
@@ -82,21 +53,29 @@ class CompanyForm(forms.ModelForm):
         upload = self.cleaned_data["logo"]
         if not upload:
             return None
+        # Checked before reading it, so a huge file isn't read at all.
         if upload.size > MAX_LOGO_SIZE:
             raise forms.ValidationError("The logo can be at most 1 MB.")
 
         data = upload.read()
-        mime_type = _logo_type(data)
-        if not mime_type:
-            raise forms.ValidationError("Upload a PNG, JPEG, WebP or SVG image.")
-        return data, mime_type
+        detect_logo_type(data)
+        return data
 
     def save(self, commit=True):
         company = super().save(commit=False)
         if self.cleaned_data.get("logo"):
-            company.logo_data, company.logo_type = self.cleaned_data["logo"]
+            company.set_logo(self.cleaned_data["logo"])
         elif self.cleaned_data.get("remove_logo"):
-            company.logo_data, company.logo_type = None, ""
+            company.remove_logo()
         if commit:
             company.save()
         return company
+
+
+class ApiKeyForm(forms.Form):
+    name = forms.CharField(max_length=100, help_text="What it's for, such as the script or tool that uses it.")
+    access = forms.ChoiceField(
+        choices=[("read_only", "Read-only"), ("full", "Full access")],
+        initial="read_only",
+        widget=forms.RadioSelect,
+    )

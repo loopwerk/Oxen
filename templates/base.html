@@ -21,9 +21,7 @@
               {% endif %}
             </div>
             <div class="flex gap-6">
-              {% if user.is_admin %}
-                <a href="{% url 'settings:index' %}" {% if app == "settings" %}aria-current="page"{% endif %}>Settings</a>
-              {% endif %}
+              <a href="{% url 'settings:index' %}" {% if app == "settings" %}aria-current="page"{% endif %}>Settings</a>
               <a href="{% url 'users:account' %}" {% if app == "users" %}aria-current="page"{% endif %}>{{ user }}</a>
             </div>
 

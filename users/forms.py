@@ -1,5 +1,3 @@
-from typing import cast
-
 from django import forms
 
 from clients.models import Project
@@ -25,9 +23,7 @@ class ProjectsField(forms.ModelMultipleChoiceField):
 
 class UserForm(forms.ModelForm):
     projects = ProjectsField(
-        queryset=Project.objects.filter(archived=False, client__archived=False)
-        .select_related("client")
-        .order_by("client__name", "name"),
+        queryset=Project.objects.unarchived().select_related("client").order_by("client__name", "name"),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         help_text="The projects this user can track time on. Admins have access to every project.",
@@ -45,13 +41,9 @@ class UserForm(forms.ModelForm):
             "is_active": "Inactive users can't log in.",
         }
 
-    def clean_projects(self):
-        # Archived projects aren't shown, so saving keeps the user's assignments to them
-        projects = self.cleaned_data["projects"]
-        if not self.instance.pk:
-            return projects
-        hidden = self.instance.projects.exclude(pk__in=cast(ProjectsField, self.fields["projects"]).queryset)
-        return [*projects, *hidden]
+    def _save_m2m(self):
+        # Archived projects aren't shown, so saving keeps the user's assignments to them.
+        self.instance.set_projects(self.cleaned_data["projects"])
 
 
 class UserCreateForm(UserForm):
@@ -62,3 +54,11 @@ class UserCreateForm(UserForm):
 class UserEditForm(UserForm):
     class Meta(UserForm.Meta):
         fields = ["name", "is_admin", "is_active", "projects"]
+
+    def __init__(self, *args, editor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if editor is not None and editor.pk == self.instance.pk:
+            # You can't deactivate yourself, and the last admin can't give up their role.
+            del self.fields["is_active"]
+            if not User.objects.filter(is_admin=True, is_active=True).exclude(pk=editor.pk).exists():
+                del self.fields["is_admin"]

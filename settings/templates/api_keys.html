@@ -1,0 +1,63 @@
+{% extends "settings/base.html" %}
+
+{% block settings %}
+  <div class="mb-4 flex flex-wrap items-center gap-4">
+    <p class="flex-1">
+      <a href="{% url 'api:docs' %}" class="underline" target="_blank">API documentation</a>
+    </p>
+    {% if api_keys %}
+      <a href="{% url 'settings:api-key-create' %}" class="btn-accent">+ API key</a>
+    {% endif %}
+  </div>
+
+  {% if api_keys %}
+    <table class="w-full">
+      <thead>
+        <tr class="text-left">
+          <th class="py-2">Name</th>
+          <th>API key</th>
+          <th>Access</th>
+          <th>Created</th>
+          <th>Last used</th>
+          <th><span class="sr-only">Delete</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for api_key in api_keys %}
+          <tr class="border-t border-divider">
+            <td class="py-2">{{ api_key.name }}</td>
+            <td class="font-mono">{{ api_key.prefix }}…</td>
+            <td>
+              {% if api_key.read_only %}
+                Read-only
+              {% else %}
+                Full access
+              {% endif %}
+            </td>
+            <td>{{ api_key.created_at|timesince }} ago</td>
+            <td>
+              {% if api_key.last_used_at %}
+                {{ api_key.last_used_at|timesince }} ago
+              {% else %}
+                Never
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <form method="post"
+                    action="{% url 'settings:api-key-delete' api_key.pk %}"
+                    onsubmit="return confirm('Delete the API key “{{ api_key.name|escapejs }}”? Anything using it loses access.')">
+                {% csrf_token %}
+                <button type="submit" class="btn-link">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <p>You don't have any API keys yet.</p>
+      <a href="{% url 'settings:api-key-create' %}" class="btn-accent">+ API key</a>
+    </div>
+  {% endif %}
+{% endblock %}

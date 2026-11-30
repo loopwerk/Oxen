@@ -58,9 +58,7 @@ class WeekForm(forms.Form):
         self.entries = {
             (entry.project_id, entry.date): entry for entry in week_entries.select_related("project__client")
         }
-        editable = set(
-            user.accessible_projects().filter(archived=False, client__archived=False).select_related("client")
-        )
+        editable = set(user.trackable_projects().select_related("client"))
         projects = editable | {entry.project for entry in self.entries.values()}
 
         self.cells = {}
@@ -86,16 +84,37 @@ class WeekForm(forms.Form):
         ]
         self.week_total = sum(self.day_totals)
 
-    def save(self):
-        with transaction.atomic():
-            for name, (project, day) in self.cells.items():
-                minutes = self.cleaned_data[name]
-                entry = self.entries.get((project.pk, day))
+    def clean(self):
+        """Checks every changed cell against the time entry rules, and keeps what to save and what to delete."""
+        super().clean()
+        self.to_save: list[TimeEntry] = []
+        self.to_delete: list[TimeEntry] = []
+        for name, (project, day) in self.cells.items():
+            if name not in self.cleaned_data:
+                continue
+
+            minutes = self.cleaned_data[name]
+            entry = self.entries.get((project.pk, day))
+            try:
                 if not minutes:
                     if entry:
-                        entry.delete()
-                elif not entry:
-                    TimeEntry.objects.create(user=self.user, project=project, date=day, minutes=minutes)
-                elif entry.minutes != minutes:
-                    entry.minutes = minutes
+                        entry.check_editable()
+                        self.to_delete.append(entry)
+                elif not entry or entry.minutes != minutes:
+                    changed = entry or TimeEntry(user=self.user, project=project, date=day)
+                    changed.minutes = minutes
+                    changed.full_clean()
+                    self.to_save.append(changed)
+            except ValidationError as error:
+                self.add_error(name, error.messages)
+        return self.cleaned_data
+
+    def save(self):
+        with transaction.atomic():
+            for entry in self.to_delete:
+                entry.delete()
+            for entry in self.to_save:
+                if entry.pk is None:
+                    entry.save()
+                else:
                     entry.save(update_fields=["minutes"])

@@ -13,6 +13,7 @@ check:
   uv run ruff check . 
   uv run djlint --lint .
   uv run mypy .
+  uv run ./manage.py spectacular --validate --fail-on-warn --file /dev/null
 
 # Sets the version in pyproject.toml, commits it and pushes it with a matching tag, which publishes the release.
 release version:

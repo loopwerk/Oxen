@@ -7,8 +7,11 @@
 
   <nav class="tabs">
     {% with tab=request.resolver_match.url_name %}
-      <a href="{% url 'settings:company' %}" {% if tab == "company" %}aria-current="page"{% endif %}>Company</a>
-      <a href="{% url 'settings:users' %}" {% if "user" in tab %}aria-current="page"{% endif %}>Users</a>
+      {% if user.is_admin %}
+        <a href="{% url 'settings:company' %}" {% if tab == "company" %}aria-current="page"{% endif %}>Company</a>
+        <a href="{% url 'settings:users' %}" {% if "user" in tab %}aria-current="page"{% endif %}>Users</a>
+      {% endif %}
+      <a href="{% url 'settings:api-keys' %}" {% if "api-key" in tab %}aria-current="page"{% endif %}>API keys</a>
       <a href="{% url 'settings:about' %}" {% if tab == "about" %}aria-current="page"{% endif %}>About</a>
     {% endwith %}
   </nav>

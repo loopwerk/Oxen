@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
@@ -31,3 +33,12 @@ class User(AbstractBaseUser):
         if self.is_admin:
             return Project.objects.all()
         return self.projects.all()
+
+    def trackable_projects(self):
+        """The projects this user can track time on: accessible, and not archived."""
+        return self.accessible_projects().unarchived()
+
+    def set_projects(self, projects: Iterable[Project]) -> None:
+        """Assigns these projects. Only unarchived projects can be picked, so assignments to archived projects stay."""
+        archived = self.projects.exclude(pk__in=Project.objects.unarchived())
+        self.projects.set([*projects, *archived])

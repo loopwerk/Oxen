@@ -1,0 +1,12 @@
+{% extends "settings/base.html" %}
+
+{% block settings %}
+  <form method="post" class="mt-4 flex max-w-lg flex-col gap-4">
+    {% csrf_token %}
+    {{ form }}
+    <div class="flex items-center gap-4">
+      <button type="submit" class="btn-accent">Create API key</button>
+      <a href="{% url 'settings:api-keys' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

@@ -18,8 +18,7 @@
       {% for listed_user in users %}
         <tr class="border-t border-divider">
           <td class="py-2">
-            <a href="{% if listed_user == user %}{% url 'users:account' %}{% else %}{% url 'settings:user-edit' listed_user.pk %}{% endif %}"
-               class="underline">{{ listed_user }}</a>
+            <a href="{% url 'settings:user-edit' listed_user.pk %}" class="underline">{{ listed_user }}</a>
             {% if listed_user == user %}(you){% endif %}
           </td>
           <td>{{ listed_user.username }}</td>

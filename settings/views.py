@@ -4,22 +4,23 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import never_cache
 
+from api.models import ApiKey
 from users.decorators import admin_required
 from users.forms import UserCreateForm, UserEditForm
 from users.models import User
 from users.passkeys import annotate_has_passkey, has_passkey, reset_passkeys
 from users.tokens import setup_link
 
-from .forms import CompanyForm
+from .forms import ApiKeyForm, CompanyForm
 from .models import Company
 from .updates import is_newer, latest_version
 
 
-@method_decorator(admin_required, name="dispatch")
 class SettingsView(View):
     def get(self, request, *args, **kwargs):
-        return redirect("settings:company")
+        return redirect("settings:company" if request.user.is_admin else "settings:api-keys")
 
 
 @method_decorator(admin_required, name="dispatch")
@@ -66,29 +67,32 @@ class UserCreateView(View):
 
 @method_decorator(admin_required, name="dispatch")
 class UserEditView(View):
-    """Other users only: your own details are on your Account page, so you can't take away your own admin rights."""
-
     def get(self, request, pk, *args, **kwargs):
-        if pk == request.user.pk:
-            return redirect("users:account")
-
         edited_user = get_object_or_404(User, pk=pk)
-        form = UserEditForm(instance=edited_user)
-        context = {"form": form, "edited_user": edited_user, "has_passkey": has_passkey(edited_user)}
-        return TemplateResponse(request, "settings/user_form.html", context)
+        form = UserEditForm(instance=edited_user, editor=request.user)
+        return self._render(request, form, edited_user)
 
     def post(self, request, pk, *args, **kwargs):
-        if pk == request.user.pk:
-            return redirect("users:account")
-
         edited_user = get_object_or_404(User, pk=pk)
-        form = UserEditForm(data=request.POST, instance=edited_user)
+        form = UserEditForm(data=request.POST, instance=edited_user, editor=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, f"{edited_user} is saved.")
-            return redirect("settings:users")
 
-        context = {"form": form, "edited_user": edited_user, "has_passkey": has_passkey(edited_user)}
+            # An admin who just gave up their role can't see the user list anymore,
+            # so redirect somewhere else.
+            gave_up_admin = edited_user.pk == request.user.pk and not edited_user.is_admin
+            return redirect("timesheets:index" if gave_up_admin else "settings:users")
+
+        return self._render(request, form, edited_user)
+
+    def _render(self, request, form, edited_user):
+        context = {
+            "form": form,
+            "edited_user": edited_user,
+            "is_self": edited_user.pk == request.user.pk,
+            "has_passkey": has_passkey(edited_user),
+        }
         return TemplateResponse(request, "settings/user_form.html", context)
 
 
@@ -106,7 +110,41 @@ class UserSetupLinkView(View):
         return TemplateResponse(request, "settings/user_setup_link.html", context)
 
 
-@method_decorator(admin_required, name="dispatch")
+class ApiKeyListView(View):
+    """Your own API keys: also an admin only sees theirs, as a key acts as the user who made it."""
+
+    def get(self, request, *args, **kwargs):
+        return TemplateResponse(request, "settings/api_keys.html", {"api_keys": request.user.api_keys.all()})
+
+
+@method_decorator(never_cache, name="dispatch")
+class ApiKeyCreateView(View):
+    def get(self, request, *args, **kwargs):
+        return TemplateResponse(request, "settings/api_key_form.html", {"form": ApiKeyForm()})
+
+    def post(self, request, *args, **kwargs):
+        form = ApiKeyForm(data=request.POST)
+        if form.is_valid():
+            api_key, raw_key = ApiKey.objects.create_key(
+                user=request.user,
+                name=form.cleaned_data["name"],
+                read_only=form.cleaned_data["access"] == "read_only",
+            )
+            # Shown once, here: only its hash is stored. No redirect, so the key isn't in a URL or a message.
+            context = {"api_key": api_key, "raw_key": raw_key}
+            return TemplateResponse(request, "settings/api_key_created.html", context)
+
+        return TemplateResponse(request, "settings/api_key_form.html", {"form": form})
+
+
+class ApiKeyDeleteView(View):
+    def post(self, request, pk, *args, **kwargs):
+        api_key = get_object_or_404(ApiKey, pk=pk, user=request.user)
+        api_key.delete()
+        messages.success(request, f"API key {api_key} is deleted.")
+        return redirect("settings:api-keys")
+
+
 class AboutView(View):
     def get(self, request, *args, **kwargs):
         latest = latest_version()
