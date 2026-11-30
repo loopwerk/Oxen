@@ -53,7 +53,6 @@ class CompanyForm(forms.ModelForm):
         upload = self.cleaned_data["logo"]
         if not upload:
             return None
-        # Checked before reading it, so a huge file isn't read at all.
         if upload.size > MAX_LOGO_SIZE:
             raise forms.ValidationError("The logo can be at most 1 MB.")
 

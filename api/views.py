@@ -41,7 +41,7 @@ ADMIN = [IsAuthenticated, KeyScope, IsAdmin]
 UPDATES = ("update", "partial_update")
 
 
-def is_schema(view) -> bool:
+def _is_schema(view) -> bool:
     """drf-spectacular is drawing up the docs: there's no real user."""
     return getattr(view, "swagger_fake_view", False)
 
@@ -75,7 +75,7 @@ class TimeEntryViewSet(viewsets.ModelViewSet):
     """
 
     def get_queryset(self):
-        if is_schema(self):
+        if _is_schema(self):
             return TimeEntry.objects.none()
 
         entries = TimeEntry.objects.select_related("invoice_line").order_by("date", "pk")
@@ -116,13 +116,13 @@ class ProjectViewSet(CreateListRetrieveUpdateViewSet):
     permission_classes = [IsAuthenticated, KeyScope, IsAdminOrReadOnly]
 
     def get_queryset(self):
-        if is_schema(self):
+        if _is_schema(self):
             return Project.objects.none()
 
         return self.request.user.accessible_projects().select_related("client").order_by("client__name", "name")
 
     def get_serializer_class(self):
-        if not is_schema(self) and not self.request.user.is_admin:
+        if not _is_schema(self) and not self.request.user.is_admin:
             return ProjectSummarySerializer
         return ProjectUpdateSerializer if self.action in UPDATES else ProjectSerializer
 

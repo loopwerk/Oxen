@@ -10,7 +10,7 @@ KEY_PREFIX = "oxen_"
 SHOWN_LENGTH = 12
 
 
-def hash_key(raw_key: str) -> str:
+def _hash_key(raw_key: str) -> str:
     return hashlib.sha256(raw_key.encode()).hexdigest()
 
 
@@ -22,12 +22,12 @@ class ApiKeyManager(models.Manager["ApiKey"]):
             name=name,
             read_only=read_only,
             prefix=raw_key[:SHOWN_LENGTH],
-            key_hash=hash_key(raw_key),
+            key_hash=_hash_key(raw_key),
         )
         return api_key, raw_key
 
     def for_raw_key(self, raw_key: str) -> ApiKey | None:
-        return self.select_related("user").filter(key_hash=hash_key(raw_key)).first()
+        return self.select_related("user").filter(key_hash=_hash_key(raw_key)).first()
 
 
 class ApiKey(models.Model):
