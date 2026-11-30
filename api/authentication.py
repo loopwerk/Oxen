@@ -5,7 +5,7 @@ from .models import ApiKey
 
 
 class ApiKeyAuthentication(TokenAuthentication):
-    """An API key in the Authorization header: `Authorization: Bearer oxen_…`."""
+    """An API key in the Authorization header: `Authorization: Bearer oxen_...`."""
 
     keyword = "Bearer"
 
