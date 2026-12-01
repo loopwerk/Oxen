@@ -1,0 +1,17 @@
+{% extends "settings/base.html" %}
+
+{% block settings %}
+  <h2 class="font-semibold">API key {{ api_key.name }}</h2>
+  <p class="mt-1 max-w-lg">Copy your new API key now: this is the only time it's shown.</p>
+
+  <div class="mt-4 flex max-w-2xl gap-2">
+    <input id="api-key" type="text" readonly value="{{ raw_key }}" aria-label="API key" class="flex-1 font-mono">
+    <button type="button"
+            class="btn-accent"
+            onclick="navigator.clipboard.writeText(document.getElementById('api-key').value); this.textContent = 'Copied';">Copy</button>
+  </div>
+
+  <p class="mt-6">
+    <a href="{% url 'settings:api-keys' %}" class="underline">Back to API keys</a>
+  </p>
+{% endblock %}

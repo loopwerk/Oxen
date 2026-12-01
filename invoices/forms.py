@@ -1,18 +1,13 @@
-import re
 from typing import cast
 
 from django import forms
-from django.db.models import Sum
 from django.utils import timezone
 
 from clients.models import Client, Project
 from timesheets.hours import format_hours, parse_hours
-from timesheets.models import TimeEntry
 
 from .models import Invoice, InvoiceLine
 from .periods import periods
-
-NUMBER_FORMAT = re.compile(r"^\d{4}-\d{4}$")
 
 
 class ChooseClientForm(forms.Form):
@@ -33,18 +28,6 @@ class InvoiceForm(forms.ModelForm):
         # Only the very first invoice gets to pick its number. After that, numbers are assigned automatically.
         if Invoice.objects.exists():
             del self.fields["number"]
-
-    def clean(self):
-        super().clean()
-        cleaned_data = self.cleaned_data
-        number = cleaned_data.get("number")
-        issue_date = cleaned_data.get("issue_date")
-        if not number or not issue_date:
-            return cleaned_data
-
-        if not NUMBER_FORMAT.match(number) or number[:4] != str(issue_date.year):
-            self.add_error("number", f"Use the format {issue_date.year}-0001, with the year of the issue date.")
-        return cleaned_data
 
 
 class MarkPaidForm(forms.Form):
@@ -87,6 +70,12 @@ class InvoiceLineForm(forms.ModelForm):
         except ValueError:
             raise forms.ValidationError("Use hours like 5:30.") from None
         return None
+
+    def clean(self):
+        # Before the model's own checks, which need to know whether it's a line with hours.
+        cleaned_data = super().clean()
+        self.instance.minutes = self.minutes
+        return cleaned_data
 
     def save(self, commit=True):
         self.instance.minutes = self.minutes
@@ -164,21 +153,17 @@ class HoursSelectionForm(forms.Form):
 
     def __init__(self, *args, client, **kwargs):
         super().__init__(*args, **kwargs)
+        self.client = client
         self.periods = periods(timezone.localdate())
-        uninvoiced = TimeEntry.objects.filter(
-            project__client=client, project__archived=False, invoice_line__isnull=True
-        )
 
         # Each period shows its hours for all projects: without JavaScript, they can't follow the ticked ones.
-        totals = uninvoiced.aggregate(
-            **{key: Sum("minutes", filter=period.q(), default=0) for key, period in self.periods.items()}
-        )
+        totals = client.uninvoiced_minutes(self.periods)
         period_field = cast(forms.ChoiceField, self.fields["period"])
         period_field.choices = [
             (key, f"{period.label} · {format_hours(totals[key])}") for key, period in self.periods.items()
         ]
         period_field.widget.disabled_values = {key for key, minutes in totals.items() if not minutes}
-        self.uninvoiced_projects = client.projects.filter(pk__in=uninvoiced.values("project"))
+        self.uninvoiced_projects = client.uninvoiced_projects()
         projects_field = cast(forms.ModelMultipleChoiceField, self.fields["projects"])
         projects_field.queryset = self.uninvoiced_projects
 
@@ -192,11 +177,7 @@ class HoursSelectionForm(forms.Form):
     def entries(self):
         """The uninvoiced hours this selection covers."""
         period = self.periods[self.cleaned_data["period"]]
-        return TimeEntry.objects.filter(
-            period.q(),
-            project__in=self.cleaned_data["projects"],
-            invoice_line__isnull=True,
-        )
+        return self.client.uninvoiced_entries(period, self.cleaned_data["projects"])
 
 
 class HourLineForm(forms.Form):

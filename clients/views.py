@@ -1,19 +1,14 @@
-from decimal import Decimal
-
 from django.contrib import messages
-from django.db.models import Prefetch, Q, Sum
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.utils.decorators import method_decorator
 from django.views import View
 
-from settings.models import Company
-from timesheets.models import TimeEntry
 from users.decorators import admin_required
 
 from .forms import ClientForm, ProjectForm
 from .models import Client, Project
-from .stats import hour_totals, invoiced_amounts, uninvoiced_amount
 
 
 @method_decorator(admin_required, name="dispatch")
@@ -42,15 +37,7 @@ class ClientListView(View):
 @method_decorator(admin_required, name="dispatch")
 class ClientCreateView(View):
     def get(self, request, *args, **kwargs):
-        company = Company.load()
-        form = ClientForm(
-            initial={
-                "address_country": company.address_country,
-                "currency": company.default_currency,
-                "tax_rate": company.default_tax_rate,
-                "terms_days": company.default_terms_days,
-            }
-        )
+        form = ClientForm(initial=Client.company_defaults())
         return TemplateResponse(request, "clients/client_form.html", {"form": form})
 
     def post(self, request, *args, **kwargs):
@@ -66,27 +53,7 @@ class ClientCreateView(View):
 class ClientDetailView(View):
     def get(self, request, pk, *args, **kwargs):
         client = get_object_or_404(Client, pk=pk)
-        entries = TimeEntry.objects.filter(project__client=client)
-        projects = client.projects.annotate(
-            uninvoiced=Sum("time_entries__minutes", filter=Q(time_entries__invoice_line__isnull=True), default=0)
-        )
-
-        # Without any rate there's no amount to show, only hours.
-        rated = [(p.uninvoiced, p.hourly_rate) for p in projects if p.hourly_rate is not None]
-        amount = None
-        if rated:
-            amount = sum((uninvoiced_amount(minutes, rate, client.currency) for minutes, rate in rated), Decimal(0))
-
-        context = {
-            "client": client,
-            "currency": client.currency,
-            "hours": hour_totals(entries),
-            "invoiced_amounts": invoiced_amounts(entries),
-            "uninvoiced_amount": amount,
-            "unrated_projects": [p for p in projects if p.hourly_rate is None and p.uninvoiced],
-            "can_invoice": not client.archived and any(p.uninvoiced and not p.archived for p in projects),
-        }
-        return TemplateResponse(request, "clients/client_detail.html", context)
+        return TemplateResponse(request, "clients/client_detail.html", {"client": client, **client.stats()})
 
 
 @method_decorator(admin_required, name="dispatch")
@@ -111,8 +78,7 @@ class ClientEditView(View):
 class ClientArchiveView(View):
     def post(self, request, pk, *args, **kwargs):
         client = get_object_or_404(Client, pk=pk)
-        client.archived = True
-        client.save(update_fields=["archived"])
+        client.archive()
         messages.success(request, f"{client} is archived.")
         return redirect("clients:client", pk=client.pk)
 
@@ -121,8 +87,7 @@ class ClientArchiveView(View):
 class ClientUnarchiveView(View):
     def post(self, request, pk, *args, **kwargs):
         client = get_object_or_404(Client, pk=pk)
-        client.archived = False
-        client.save(update_fields=["archived"])
+        client.unarchive()
         messages.success(request, f"{client} is unarchived.")
         return redirect("clients:client", pk=client.pk)
 
@@ -148,22 +113,7 @@ class ProjectCreateView(View):
 class ProjectDetailView(View):
     def get(self, request, pk, *args, **kwargs):
         project = get_object_or_404(Project.objects.select_related("client"), pk=pk)
-        currency = project.client.currency
-        entries = project.time_entries.all()
-        hours = hour_totals(entries)
-        context = {
-            "project": project,
-            "currency": currency,
-            "hours": hours,
-            "invoiced_amounts": invoiced_amounts(entries),
-            "uninvoiced_amount": (
-                uninvoiced_amount(hours["uninvoiced"], project.hourly_rate, currency)
-                if project.hourly_rate is not None
-                else None
-            ),
-            "can_invoice": hours["uninvoiced"] and not project.archived and not project.client.archived,
-        }
-        return TemplateResponse(request, "clients/project_detail.html", context)
+        return TemplateResponse(request, "clients/project_detail.html", {"project": project, **project.stats()})
 
 
 @method_decorator(admin_required, name="dispatch")
@@ -188,8 +138,7 @@ class ProjectEditView(View):
 class ProjectArchiveView(View):
     def post(self, request, pk, *args, **kwargs):
         project = get_object_or_404(Project, pk=pk)
-        project.archived = True
-        project.save(update_fields=["archived"])
+        project.archive()
         messages.success(request, f"{project} is archived.")
         return redirect("clients:project", pk=project.pk)
 
@@ -198,7 +147,6 @@ class ProjectArchiveView(View):
 class ProjectUnarchiveView(View):
     def post(self, request, pk, *args, **kwargs):
         project = get_object_or_404(Project, pk=pk)
-        project.archived = False
-        project.save(update_fields=["archived"])
+        project.unarchive()
         messages.success(request, f"{project} is unarchived.")
         return redirect("clients:project", pk=project.pk)

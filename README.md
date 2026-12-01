@@ -20,25 +20,13 @@ I went looking for a replacement, but nothing really offered the same minimal fe
 - Users can be assigned to specific projects
 - Timesheets: keep track of your hours per project, per day
 - Invoices: generate beautiful PDF invoices based on hours or free form
+- API
 
-What's not included:
-
-- Ads and tracking
-- AI features
-- Expense tracking
-- Per-employee rates
-- Costs, budgets, profits
-- Tasks
-- Teams
-- Automated / scheduled invoice generation
-- Public invoice links
-- Online payments
-- Retainers
+More notable might be what's not included. No ads or tracking, no AI features. No expense tracking, per-employee rates, costs, budgets, profits. No tasks. No teams. No automated / scheduled invoice generation. No public invoice links. No online payments. No retainers.
 
 On the roadmap:
 
 - Reports
-- API
 - Custom invoice templates
 - e-invoices
 - Data export & import
@@ -76,7 +64,7 @@ This will create a PostgreSQL database and start Oxen on http://localhost:8000.
 
 The following environment values can be set:
 
-- `TIME_ZONE`, such as `Europe/Amsterdam`. the default is `UTC`. See the [list of timezones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+- `TIME_ZONE`, such as `Europe/Amsterdam` (the default is `UTC`). See the [list of timezones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
 - `UPDATE_CHECK=false` turns off the daily update check.
 
 ## Open source

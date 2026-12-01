@@ -65,6 +65,7 @@ class Migration(migrations.Migration):
                             _connector="OR",
                         ),
                         name="invoiceline_minutes_or_quantity",
+                        violation_error_message="A line has either hours or a quantity.",
                     )
                 ],
             },

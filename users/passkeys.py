@@ -21,8 +21,12 @@ def annotate_has_passkey(users: QuerySet[User]) -> QuerySet[User]:
 
 
 def reset_passkeys(user: User) -> None:
-    """For a lost device. A new unusable password also logs the user out everywhere and voids older setup links."""
+    """
+    For a lost device. A new unusable password also logs the user out everywhere and voids older setup links.
+    Their API keys go too, as the device may have had them.
+    """
     with transaction.atomic():
         get_credential_model().objects.filter(user=user).delete()
+        user.api_keys.all().delete()
         user.set_unusable_password()
         user.save(update_fields=["password"])
