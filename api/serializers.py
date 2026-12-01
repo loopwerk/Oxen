@@ -15,10 +15,6 @@ from timesheets.models import TimeEntry
 from users.models import User
 from users.passkeys import has_passkey
 
-PERIODS = list(periods(date.today()))
-# Amounts in a currency's own number of decimals: 2 for EUR, 0 for JPY.
-AMOUNT = {"max_digits": None, "decimal_places": None, "read_only": True}
-
 
 class ModelCleanSerializer(serializers.ModelSerializer):
     """
@@ -154,7 +150,7 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
         required=False,
         help_text="An existing line's id, to keep or change it. Lines that are left out are deleted.",
     )
-    amount = serializers.DecimalField(**AMOUNT)
+    amount = serializers.DecimalField(max_digits=None, decimal_places=None, read_only=True)
     tracked = serializers.SerializerMethodField(help_text="From tracked hours: its minutes can't change.")
 
     class Meta:
@@ -174,9 +170,9 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
 class InvoiceSerializer(ModelCleanSerializer):
     client_name = serializers.CharField(source="client.name", read_only=True)
     status = serializers.ChoiceField(choices=["open", "overdue", "paid"], read_only=True)
-    subtotal = serializers.DecimalField(**AMOUNT)
-    tax = serializers.DecimalField(**AMOUNT)
-    total = serializers.DecimalField(**AMOUNT)
+    subtotal = serializers.DecimalField(max_digits=None, decimal_places=None, read_only=True)
+    tax = serializers.DecimalField(max_digits=None, decimal_places=None, read_only=True)
+    total = serializers.DecimalField(max_digits=None, decimal_places=None, read_only=True)
     lines = InvoiceLineSerializer(many=True)
 
     class Meta:
@@ -293,7 +289,11 @@ class HourLineSerializer(serializers.Serializer):
 
 class InvoiceFromHoursSerializer(InvoiceSerializer):
     lines = InvoiceLineSerializer(many=True, read_only=True)
-    period = serializers.ChoiceField(choices=PERIODS, write_only=True, help_text="Which uninvoiced hours.")
+    period = serializers.ChoiceField(
+        choices=list(periods(date.today())),
+        write_only=True,
+        help_text="Which uninvoiced hours.",
+    )
     projects = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=Project.objects.all(),

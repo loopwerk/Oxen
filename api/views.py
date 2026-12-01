@@ -37,8 +37,8 @@ from .serializers import (
     UserUpdateSerializer,
 )
 
-ADMIN = [IsAuthenticated, KeyScope, IsAdmin]
-UPDATES = ("update", "partial_update")
+ADMIN_PERMISSION_CLASSES = [IsAuthenticated, KeyScope, IsAdmin]
+UPDATE_ACTIONS = ("update", "partial_update")
 
 
 def _is_schema(view) -> bool:
@@ -100,7 +100,7 @@ class TimeEntryViewSet(viewsets.ModelViewSet):
         return entries
 
     def get_serializer_class(self):
-        return TimeEntryUpdateSerializer if self.action in UPDATES else TimeEntrySerializer
+        return TimeEntryUpdateSerializer if self.action in UPDATE_ACTIONS else TimeEntrySerializer
 
     def perform_destroy(self, instance):
         instance.check_editable()
@@ -124,11 +124,11 @@ class ProjectViewSet(CreateListRetrieveUpdateViewSet):
     def get_serializer_class(self):
         if not _is_schema(self) and not self.request.user.is_admin:
             return ProjectSummarySerializer
-        return ProjectUpdateSerializer if self.action in UPDATES else ProjectSerializer
+        return ProjectUpdateSerializer if self.action in UPDATE_ACTIONS else ProjectSerializer
 
 
 class ClientViewSet(CreateListRetrieveUpdateViewSet):
-    permission_classes = ADMIN
+    permission_classes = ADMIN_PERMISSION_CLASSES
     serializer_class = ClientSerializer
     queryset = Client.objects.all()
 
@@ -139,7 +139,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     makes those hours uninvoiced again.
     """
 
-    permission_classes = ADMIN
+    permission_classes = ADMIN_PERMISSION_CLASSES
 
     def get_queryset(self):
         return Invoice.objects.select_related("client").prefetch_related(
@@ -147,7 +147,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         )
 
     def get_serializer_class(self):
-        return InvoiceUpdateSerializer if self.action in UPDATES else InvoiceSerializer
+        return InvoiceUpdateSerializer if self.action in UPDATE_ACTIONS else InvoiceSerializer
 
     def invoice_response(self, invoice, status_code=status.HTTP_200_OK):
         return Response(InvoiceSerializer(invoice, context=self.get_serializer_context()).data, status=status_code)
@@ -193,13 +193,13 @@ class UserViewSet(CreateListRetrieveUpdateViewSet):
     Change your own details at users/me/.
     """
 
-    permission_classes = ADMIN
+    permission_classes = ADMIN_PERMISSION_CLASSES
 
     def get_queryset(self):
         return annotate_has_passkey(User.objects.order_by("username")).prefetch_related("projects")
 
     def get_serializer_class(self):
-        return UserUpdateSerializer if self.action in UPDATES else UserSerializer
+        return UserUpdateSerializer if self.action in UPDATE_ACTIONS else UserSerializer
 
     def update(self, request, *args, **kwargs):
         # Like on the site, so you can't take away your own admin rights.
@@ -220,7 +220,7 @@ class MeView(RetrieveUpdateAPIView):
 class CompanyView(RetrieveUpdateAPIView):
     """Your company's details, as they're on your invoices."""
 
-    permission_classes = ADMIN
+    permission_classes = ADMIN_PERMISSION_CLASSES
     serializer_class = CompanySerializer
 
     def get_object(self):

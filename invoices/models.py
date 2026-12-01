@@ -102,7 +102,7 @@ class Invoice(models.Model):
 
     @cached_property
     def subtotal(self):
-        return sum((line.amount for line in self.lines.all()), Decimal(0))
+        return round_money(sum((line.amount for line in self.lines.all()), Decimal(0)), self.currency)
 
     @cached_property
     def tax(self):
