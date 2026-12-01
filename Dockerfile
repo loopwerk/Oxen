@@ -27,10 +27,11 @@ RUN export SECRET_KEY=build SETUP_TOKEN=build \
 # Final stage: just Python, the app with its virtualenv, and what WeasyPrint needs at runtime.
 FROM debian:trixie-slim
 
-# Pango for WeasyPrint, fonts for the PDFs (a slim image has none at all), and curl for the health check.
+# Pango for WeasyPrint, fonts for the PDFs (a slim image has none at all),
+# curl for the health check, and CA certificates so HTTPS requests (the update check) can verify GitHub.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation curl \
+        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # Don't run as root
