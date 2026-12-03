@@ -4,6 +4,14 @@
 
 A simple self-hosted time-tracking and invoicing service, built on Django.
 
+<p align="center">
+    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-01.png" target="_blank" rel="noopener"><img src="screenshots/oxen-01.png" width="19%" alt="Oxen screenshot 1"/></a>
+    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-02.png" target="_blank" rel="noopener"><img src="screenshots/oxen-02.png" width="19%" alt="Oxen screenshot 2"/></a>
+    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-03.png" target="_blank" rel="noopener"><img src="screenshots/oxen-03.png" width="19%" alt="Oxen screenshot 3"/></a>
+    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-04.png" target="_blank" rel="noopener"><img src="screenshots/oxen-04.png" width="19%" alt="Oxen screenshot 4"/></a>
+    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-05.png" target="_blank" rel="noopener"><img src="screenshots/oxen-05.png" width="19%" alt="Oxen screenshot 5"/></a>
+</p>
+
 ## Why
 
 I've used [Harvest](https://www.getharvest.com/) for over ten years, as a freelance developer. It offered everything that I needed, in a neat little package. No feature bloat, nice UI, affordable price.
