@@ -27,6 +27,9 @@ PAGES = [
     "/clients/",
     "/clients/projects/4/",
     "/settings/company/",
+    "/settings/users/",
+    "/settings/api-keys/create/",
+    "/settings/api-keys/",
 ]
 
 with sync_playwright() as p:

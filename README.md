@@ -5,13 +5,17 @@
 A simple self-hosted time-tracking and invoicing service, built on Django.
 
 <p align="center">
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-01.png" ><img src="screenshots/oxen-01.png" width="32%" alt="Oxen screenshot 1"/></a>
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-02.png" ><img src="screenshots/oxen-02.png" width="32%" alt="Oxen screenshot 2"/></a>
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-03.png" ><img src="screenshots/oxen-03.png" width="32%" alt="Oxen screenshot 3"/></a>
-    <br/>
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-04.png" ><img src="screenshots/oxen-04.png" width="32%" alt="Oxen screenshot 4"/></a>
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-05.png" ><img src="screenshots/oxen-05.png" width="32%" alt="Oxen screenshot 5"/></a>
-    <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-06.png" ><img src="screenshots/oxen-06.png" width="32%" alt="Oxen screenshot 6"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-01.png" ><img src="screenshots/oxen-01.png" width="32%" alt="Oxen screenshot 1"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-02.png" ><img src="screenshots/oxen-02.png" width="32%" alt="Oxen screenshot 2"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-03.png" ><img src="screenshots/oxen-03.png" width="32%" alt="Oxen screenshot 3"/></a>
+  <br/>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-04.png" ><img src="screenshots/oxen-04.png" width="32%" alt="Oxen screenshot 4"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-05.png" ><img src="screenshots/oxen-05.png" width="32%" alt="Oxen screenshot 5"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-06.png" ><img src="screenshots/oxen-06.png" width="32%" alt="Oxen screenshot 6"/></a>
+  <br/>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-07.png" ><img src="screenshots/oxen-07.png" width="32%" alt="Oxen screenshot 7"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-08.png" ><img src="screenshots/oxen-08.png" width="32%" alt="Oxen screenshot 8"/></a>
+  <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-09.png" ><img src="screenshots/oxen-09.png" width="32%" alt="Oxen screenshot 9"/></a>
 </p>
 
 ## Why
