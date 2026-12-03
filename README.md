@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="200" alt="Oxen logo" /><br/><br/>
+  <img src="static/oxen.svg" width="208" alt="Oxen logo"/><br/><br/>
 </p>
 
 A simple self-hosted time-tracking and invoicing service, built on Django.
@@ -40,6 +40,8 @@ On the roadmap:
 - Data export & import
 
 ## Getting started
+
+Oxen is fully open source and self-hosted. There's no hosted cloud version, and no plans to create one. There is first-class support for Coolify, as well as regular ol' Docker Compose.
 
 ### Running on Coolify
 
