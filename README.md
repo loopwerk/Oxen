@@ -8,8 +8,7 @@ A simple self-hosted time-tracking and invoicing service, built on Django.
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-01.png" ><img src="screenshots/oxen-01.png" width="32%" alt="Oxen screenshot 1"/></a>
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-02.png" ><img src="screenshots/oxen-02.png" width="32%" alt="Oxen screenshot 2"/></a>
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-03.png" ><img src="screenshots/oxen-03.png" width="32%" alt="Oxen screenshot 3"/></a>
-</p>
-<p align="center">
+    <br/>
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-04.png" ><img src="screenshots/oxen-04.png" width="32%" alt="Oxen screenshot 4"/></a>
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-05.png" ><img src="screenshots/oxen-05.png" width="32%" alt="Oxen screenshot 5"/></a>
     <a href="https://github.com/loopwerk/Oxen/raw/main/screenshots/oxen-06.png" ><img src="screenshots/oxen-06.png" width="32%" alt="Oxen screenshot 6"/></a>
