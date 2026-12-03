@@ -11,3 +11,4 @@ wheels/
 config/.env
 static_root
 static/css/tailwind.css
+.screenshots-profile/
