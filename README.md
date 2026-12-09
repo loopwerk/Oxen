@@ -4,7 +4,7 @@
 
 A simple self-hosted time-tracking and invoicing service, built on Django.
 
-<p align="center">
+<p>
   <a href="https://raw.githubusercontent.com/loopwerk/Oxen/main/screenshots/oxen-01.png" ><img src="screenshots/oxen-01.png" width="32%" alt="Oxen screenshot 1"/></a>
   <a href="https://raw.githubusercontent.com/loopwerk/Oxen/main/screenshots/oxen-02.png" ><img src="screenshots/oxen-02.png" width="32%" alt="Oxen screenshot 2"/></a>
   <a href="https://raw.githubusercontent.com/loopwerk/Oxen/main/screenshots/oxen-03.png" ><img src="screenshots/oxen-03.png" width="32%" alt="Oxen screenshot 3"/></a>
@@ -29,12 +29,13 @@ I went looking for a replacement, but nothing really offered the same minimal fe
 ## Features
 
 - Fully open source and self-hosted
+- Timesheets: keep track of your hours per project, per day
+- Invoices: generate beautiful PDF invoices based on hours or free form
 - Clients and projects, each with their own currency and VAT rates
 - Multiple users, with two roles available
 - Users can be assigned to specific projects
-- Timesheets: keep track of your hours per project, per day
-- Invoices: generate beautiful PDF invoices based on hours or free form
-- API
+- Passkey-based authentication, no email addresses or passwords are stored
+- An API with API tokens per user
 
 More notable might be what's not included. No ads or tracking, no AI features. No expense tracking, per-employee rates, costs, budgets, profits. No tasks. No teams. No automated / scheduled invoice generation. No public invoice links. No online payments. No retainers.
 
@@ -66,7 +67,7 @@ SECRET_KEY=<secret>
 SETUP_TOKEN=<secret>
 ```
 
-`openssl rand -hex 32` makes a good secret. Behind a reverse proxy, also set `APP_URL` to its public URL, such as `https://hours.example.com`: passkeys only work on that domain.
+`openssl rand -hex 32` makes a good secret. Behind a reverse proxy, also set `APP_URL` to its public URL, such as `https://hours.example.com`. Passkeys only work on that domain.
 
 To build the Docker container and start up with a PostgreSQL database, run:
 
@@ -83,10 +84,10 @@ The following environment values can be set:
 - `TIME_ZONE`, such as `Europe/Amsterdam` (the default is `UTC`). See the [list of timezones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
 - `UPDATE_CHECK=false` turns off the daily update check.
 
-## Open source
+## License
 
 Oxen is hand-crafted open source code, and available under the MIT license.
 
 ## Support
 
-Commercial support is available via [Loopwerk](https://www.loopwerk.io/open-source/support/).
+Commercial support is available via [Loopwerk](https://www.loopwerk.io/open-source/support/). If you want to sponsor this project, you can [set up a sponsorship](https://github.com/sponsors/loopwerk) on GitHub.
