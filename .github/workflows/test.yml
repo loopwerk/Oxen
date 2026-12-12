@@ -5,6 +5,7 @@ on:
     branches: ["*"]
   pull_request:
     branches: ["*"]
+  workflow_call:
 
 jobs:
   build:
@@ -38,8 +39,11 @@ jobs:
       max-parallel: 4
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v3
       - run: uv python install
       - run: uv sync --group dev
+      - run: uv run ruff check .
+      - run: uv run djlint --lint .
+      - run: uv run mypy .
       - run: uv run ./manage.py test

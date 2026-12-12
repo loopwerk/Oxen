@@ -15,8 +15,8 @@
     </form>
   {% else %}
     <p class="mt-6">
-      {{ client.name }} has no uninvoiced hours. <a href="{% url 'invoices:create' client.pk %}"
-                                                    class="underline">Make a free-form invoice instead</a>.
+      {{ client.name }} has no uninvoiced hours.
+      <a href="{% url 'invoices:create' client.pk %}" class="underline">Make a free-form invoice instead</a>.
     </p>
   {% endif %}
 {% endblock %}
