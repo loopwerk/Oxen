@@ -44,7 +44,7 @@ lint.ignore = ["RUF012"]
 
 [tool.mypy]
 plugins = ["mypy_django_plugin.main"]
-exclude = ["migrations/"]
+exclude = ["migrations/", "screenshots/"]
 disable_error_code = ["import-untyped"]
 warn_redundant_casts = true
 check_untyped_defs = true
