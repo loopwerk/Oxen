@@ -13,7 +13,7 @@ WORKDIR /app
 
 # Python and the dependencies first, so this layer stays cached until pyproject.toml, uv.lock or .python-version change.
 COPY .python-version pyproject.toml uv.lock ./
-RUN uv python install && uv sync --locked --no-group dev --group prod --no-install-project
+RUN uv sync --locked --no-group dev --group prod
 
 COPY . .
 

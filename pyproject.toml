@@ -37,6 +37,9 @@ prod = [
     "gunicorn>=27.0.1",
 ]
 
+[tool.uv]
+exclude-newer = "3 days"
+
 [tool.ruff]
 line-length = 120
 lint.extend-select = ["I", "N"]
