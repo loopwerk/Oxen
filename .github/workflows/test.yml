@@ -45,5 +45,7 @@ jobs:
       - run: uv sync --group dev
       - run: uv run ruff check .
       - run: uv run djlint --lint .
+      - run: uv run ruff format --check .
+      - run: uv run djlint --check .
       - run: uv run mypy .
       - run: uv run ./manage.py test
